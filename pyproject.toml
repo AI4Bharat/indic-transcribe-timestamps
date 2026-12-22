@@ -18,10 +18,13 @@ dependencies = [
     "soundfile==0.14.0",
     "librosa==1.0.1",
     "sentencepiece==0.2.3",
+    "pyyaml==6.0.5",  # reads the .nemo checkpoint's model_config.yaml (vendor/nemo_conformer.py)
 ]
 
 [project.optional-dependencies]
 dev = ["pytest==9.2.0", "pyarrow==27.0.0"]
+# scripts/convert_encoder_torch.py, eval_torch_precision.py (precision experiments only)
+bench = ["onnx2torch==1.5.15"]
 
 [project.scripts]
 indic-ts = "indic_ts.cli:main"

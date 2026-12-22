@@ -24,7 +24,7 @@ from indic_ts.ctc_model import WORD_START, IndicConformerCTC
 
 
 def main(paths: list[str]) -> None:
-    m = IndicConformerCTC()
+    m = IndicConformerCTC(backend="onnx")  # M1 checks equality with the remote ONNX model
     print(f"blank id {m.blank}; languages ({len(m.languages)}): {' '.join(m.languages)}")
     sizes = {l: len(v) for l, v in m.vocab.items()}
     print("vocab sizes:", sorted(set(sizes.values())), "| blank token string per lang:",

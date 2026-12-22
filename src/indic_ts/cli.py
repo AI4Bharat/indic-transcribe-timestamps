@@ -58,6 +58,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--include-chunks", action="store_true",
                    help="add per-chunk debug info to the JSON")
     p.add_argument("--device", help="torch device, e.g. cuda or cuda:1; unset = cuda if available")
+    p.add_argument("--aligner-backend", choices=("nemo", "onnx"), default="nemo",
+                   help="IndicConformer runtime: nemo (vendored NeMo encoder, PyTorch; default) or "
+                        "onnx (the Hugging Face repo's ONNX graphs, onnxruntime, fp32)")
+    p.add_argument("--aligner-dtype", choices=("fp16", "fp32"), default="fp16",
+                   help="precision of the nemo backend (default fp16; GPU only)")
     return p
 
 
@@ -133,7 +138,8 @@ def main(argv: list[str] | None = None) -> int:
 
     t0 = time.time()
     _log("loading models ...")
-    pipe = Pipeline(device=args.device, segment_options=SegmentOptions(
+    pipe = Pipeline(device=args.device, aligner_backend=args.aligner_backend,
+                    aligner_dtype=args.aligner_dtype, segment_options=SegmentOptions(
         max_duration=args.max_segment_duration, max_chars=args.max_segment_chars,
         pause_s=args.segment_pause))
     _log(f"models loaded in {time.time() - t0:.1f} s")

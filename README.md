@@ -15,13 +15,20 @@ attaches times to it.
 ## Setup
 
 Both model repos must be downloaded first. IndicConformer is gated: accept its terms on
-Hugging Face before downloading.
+Hugging Face before downloading. The aligner also uses AI4Bharat's NeMo checkpoint of the same
+IndicConformer model (listed in [IndicConformerASR](https://github.com/AI4Bharat/IndicConformerASR)),
+run in plain PyTorch; NeMo itself is not needed.
 
 ```bash
 uv venv --python 3.12 .venv
 uv pip install --python .venv/bin/python -e '.[dev]'
 
-export MODELS_DIR=/path/to/models   # holds indic-transcribe-core/ and indic-conformer-600m-multilingual/
+export MODELS_DIR=/path/to/models
+# $MODELS_DIR/indic-transcribe-core/                     (Hugging Face: bodhan-ai/indic-transcribe-core)
+# $MODELS_DIR/indic-conformer-600m-multilingual/         (Hugging Face: ai4bharat/indic-conformer-600m-multilingual)
+mkdir -p $MODELS_DIR/indic-conformer-600m-nemo
+curl -L -o $MODELS_DIR/indic-conformer-600m-nemo/indicconformer_stt_multi_hybrid_rnnt_600m.nemo \
+  https://objectstore.e2enetworks.net/indicconformer/models/indicconformer_stt_multi_hybrid_rnnt_600m.nemo
 ```
 
 Dependency versions are pinned in `pyproject.toml`. Three pins matter:
@@ -36,7 +43,9 @@ indic-ts audio.wav --lang hi --out out/ --formats json,srt,vtt
 indic-ts recordings/ --lang ta --out out/ --recursive
 ```
 
-Always pass `--lang`; there is no language auto-detection. Formats: `json`, `srt`, `vtt`
+Always pass `--lang`; there is no language auto-detection. The aligner runs in fp16 by default
+(`--aligner-dtype fp32` for full precision; `--aligner-backend onnx` uses the Hugging Face repo's
+ONNX graphs instead of the NeMo checkpoint). Formats: `json`, `srt`, `vtt`
 and `labels` (an Audacity label track, one label per word). `indic-ts --help` lists the
 segment options.
 
@@ -88,6 +97,10 @@ kok, ks, mai, ml, mni, mr, ne, or, pa, sa, sat, sd, ta, te, ur.
   the times back.
 - **Peaky CTC.** CTC token spans end early. Word ends are extended into adjacent voiced
   audio, never into silence.
+- **Speed.** Each chunk is aligned in a background thread while the next chunk is being
+  transcribed. IndicConformer's encoder runs as native PyTorch in fp16 (an inference-only copy
+  of NeMo's Conformer encoder, Apache-2.0, in `src/indic_ts/vendor/`). Against the fp32 ONNX
+  model it gives identical word times in fp32; in fp16, 0.1-0.2% of words move by one 80 ms frame.
 
 ## Tests
 
@@ -101,5 +114,6 @@ The real-audio tests use IndicVoices-R test clips, created with
 
 ## Licence
 
-MIT, see [LICENSE](LICENSE). The models are separate: IndicConformer is MIT-licensed;
+MIT, see [LICENSE](LICENSE). `src/indic_ts/vendor/nemo_conformer.py` is adapted from
+[NVIDIA NeMo](https://github.com/NVIDIA/NeMo) and stays under the Apache License 2.0 (header in the file). The models are separate: IndicConformer is MIT-licensed;
 check Indic-Transcribe-Core's model card for its terms.

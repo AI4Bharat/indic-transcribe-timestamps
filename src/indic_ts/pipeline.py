@@ -351,14 +351,21 @@ def _split_long(words: list[WordTiming], opts: SegmentOptions) -> list[list[Word
 class Pipeline:
     def __init__(self, asr=None, ctc: IndicConformerCTC | None = None, pad_s: float = 0.2,
                  refine: bool = True, vad_constraint: bool = True, compact: bool = True,
-                 device: str | None = None, segment_options: SegmentOptions | None = None):
+                 device: str | None = None, segment_options: SegmentOptions | None = None,
+                 overlap: bool = True, aligner_backend: str = "nemo", aligner_dtype: str = "fp16"):
+        """``overlap``: align each chunk in a background thread while the ASR decodes
+        the next one (see ``run``). Output is identical either way.
+        ``aligner_backend`` / ``aligner_dtype``: see IndicConformerCTC (used when ``ctc``
+        is not given)."""
         from .asr import IndicTranscribeASR
 
         self.asr = asr or IndicTranscribeASR(device=device)
-        self.ctc = ctc or IndicConformerCTC(device=device)
+        self.ctc = ctc or IndicConformerCTC(device=device, backend=aligner_backend, dtype=aligner_dtype)
         self.pad_s, self.refine, self.vad_constraint = pad_s, refine, vad_constraint
         self.compact = compact
+        self.overlap = overlap
         self.segment_options = segment_options or SegmentOptions()
+        self._align_stream = None  # CUDA stream for the aligner thread's torch work
 
     def run(self, audio, lang: str, aligner_lang: str | None = None,
             audio_name: str | None = None) -> Transcript:
@@ -366,9 +373,17 @@ class Pipeline:
         (one of langs.ITC_LANGS). ``aligner_lang``: force an IndicConformer head;
         by default langs.resolve_aligner picks it from ``lang`` and the transcript.
 
-        All chunks are transcribed first, so the head can depend on the transcript's
-        script (Bhili, or a transcript in another script than the language's head).
+        The head is chosen from the whole transcript, since it can depend on the
+        transcript's script (Bhili, or a transcript in another script than the
+        language's head). With ``overlap``, alignment does not wait for that: a
+        provisional head is chosen from the first non-empty chunk and each chunk is
+        aligned in a worker thread as soon as its text is ready, while the ASR moves on
+        to the next chunk. If the final head (from the full transcript) differs, the
+        early results are discarded and every chunk is aligned again with it, so the
+        output is always the same as without overlap.
         """
+        from concurrent.futures import ThreadPoolExecutor
+
         from .audio import load_audio
         from .langs import resolve_aligner
 
@@ -381,48 +396,95 @@ class Pipeline:
         else:
             wav = np.asarray(audio, dtype=np.float32).reshape(-1)
         n = len(wav)
-        pad = int(self.pad_s * SR)
 
-        # 1. ASR on every chunk
+        def choose(text: str):
+            return resolve_aligner(lang, text, vocab_chars=self.ctc.vocab_chars,
+                                   override=aligner_lang)
+
+        # 1. ASR on every chunk; with overlap, each chunk's alignment starts right away
         chunks: list[dict] = []
-        for a, b in self.asr.split_on_silence(wav):
-            if b - a < 1600:  # same rule as long_form.transcribe_long: skip < 0.1 s
-                continue
-            t0 = time.time()
-            text = self.asr.transcribe_chunk(wav[a:b], lang)
-            chunks.append({"start": round(a / SR, 3), "end": round(b / SR, 3), "a": a, "b": b,
-                           "text": text, "asr_s": round(time.time() - t0, 3)})
-        full_text = " ".join(c["text"] for c in chunks if c["text"])
+        pending: dict[int, object] = {}  # chunk index -> Future of _align_piece
+        provisional = None
+        pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="indic-ts-align") \
+            if self.overlap else None
+        try:
+            for a, b in self.asr.split_on_silence(wav):
+                if b - a < 1600:  # same rule as long_form.transcribe_long: skip < 0.1 s
+                    continue
+                t0 = time.time()
+                text = self.asr.transcribe_chunk(wav[a:b], lang)
+                chunks.append({"start": round(a / SR, 3), "end": round(b / SR, 3), "a": a,
+                               "b": b, "text": text, "asr_s": round(time.time() - t0, 3)})
+                if pool is not None and text:
+                    if provisional is None:
+                        provisional = choose(text)
+                    pending[len(chunks) - 1] = pool.submit(
+                        self._align_piece, wav, a, b, text, provisional.aligner_lang)
+            full_text = " ".join(c["text"] for c in chunks if c["text"])
 
-        # 2. choose the aligner head
-        choice = resolve_aligner(lang, full_text, vocab_chars=self.ctc.vocab_chars,
-                                 override=aligner_lang)
+            # 2. choose the aligner head from the full transcript
+            choice = choose(full_text)
+            if provisional is not None and provisional.aligner_lang != choice.aligner_lang:
+                for f in pending.values():
+                    f.cancel()
+                pending = {}  # head changed: align everything again below
 
-        # 3. align each chunk (or, without a head, one segment per chunk)
-        segments: list[Segment] = []
-        for c in chunks:
-            a, b, text = c.pop("a"), c.pop("b"), c.pop("text")
-            words: list[WordTiming] = []
-            t0 = time.time()
-            if text and choice.aligner_lang is not None:
-                pa, pb = max(0, a - pad), min(n, b + pad)
-                words = align_chunk(self.ctc, wav[pa:pb], text, choice.aligner_lang,
-                                    offset=pa / SR, bounds=(a / SR, b / SR),
-                                    compact=self.compact, refine=self.refine,
-                                    vad_constraint=self.vad_constraint)
-                for seg_words in split_segments(words, self.segment_options):
-                    segments.append(Segment(seg_words[0].start, seg_words[-1].end,
-                                            " ".join(w.word for w in seg_words), seg_words))
-            elif text:
-                st, en = speech_extent(wav[a:b], a / SR)
-                segments.append(Segment(st, en, text, []))
-            c.update(n_words=len(words) if words else len(text.split()),
-                     align_s=round(time.time() - t0, 3))
+            # 3. collect (or compute) each chunk's segments
+            segments: list[Segment] = []
+            for i, c in enumerate(chunks):
+                a, b, text = c.pop("a"), c.pop("b"), c.pop("text")
+                if i in pending:
+                    segs, n_words, align_s = pending.pop(i).result()
+                else:
+                    segs, n_words, align_s = self._align_piece(wav, a, b, text, choice.aligner_lang)
+                segments.extend(segs)
+                c.update(n_words=n_words, align_s=align_s)
+        finally:
+            if pool is not None:
+                pool.shutdown(wait=True, cancel_futures=True)
 
         return Transcript(audio=audio_name or "<array>", duration=n / SR, lang=lang,
                           aligner_lang=choice.aligner_lang, approximate=choice.approximate,
                           text=full_text, segments=segments, chunks=chunks,
                           aligner_reason=choice.reason)
+
+    def _align_piece(self, wav: np.ndarray, a: int, b: int, text: str,
+                     head: str | None) -> tuple[list[Segment], int, float]:
+        """One chunk (samples [a, b) of ``wav``) -> (segments, word count, seconds).
+        Without a head (or without text): one segment spanning the voiced audio."""
+        t0 = time.time()
+        segments: list[Segment] = []
+        words: list[WordTiming] = []
+        if text and head is not None:
+            pad, n = int(self.pad_s * SR), len(wav)
+            pa, pb = max(0, a - pad), min(n, b + pad)
+            with self._torch_stream():
+                words = align_chunk(self.ctc, wav[pa:pb], text, head,
+                                    offset=pa / SR, bounds=(a / SR, b / SR),
+                                    compact=self.compact, refine=self.refine,
+                                    vad_constraint=self.vad_constraint)
+            for seg_words in split_segments(words, self.segment_options):
+                segments.append(Segment(seg_words[0].start, seg_words[-1].end,
+                                        " ".join(w.word for w in seg_words), seg_words))
+        elif text:
+            st, en = speech_extent(wav[a:b], a / SR)
+            segments.append(Segment(st, en, text, []))
+        n_words = len(words) if words else len(text.split())
+        return segments, n_words, round(time.time() - t0, 3)
+
+    def _torch_stream(self):
+        """Run the aligner's torch work (the preprocessor) on its own CUDA stream, so
+        it doesn't queue behind the ASR's kernels on the default stream."""
+        import contextlib
+
+        import torch
+
+        dev = getattr(self.ctc, "device", None)
+        if dev is None or getattr(dev, "type", None) != "cuda":
+            return contextlib.nullcontext()
+        if self._align_stream is None:
+            self._align_stream = torch.cuda.Stream(device=dev)
+        return torch.cuda.stream(self._align_stream)
 
 
 def speech_extent(wav: np.ndarray, offset: float) -> tuple[float, float]:
