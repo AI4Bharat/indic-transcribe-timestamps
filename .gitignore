@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/
+out/
+models/
+*.safetensors
+*.onnx
+*.nemo
+.env
+
+# Internal working notes, kept local only
+CLAUDE.md
+PROGRESS.md
