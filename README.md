@@ -98,3 +98,8 @@ RUN_MODEL_TESTS=1 .venv/bin/python -m pytest -q tests    # plus real-audio tests
 
 The real-audio tests use IndicVoices-R test clips, created with
 `scripts/extract_ivr_samples.py` into `data/samples/`.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE). The models are separate: IndicConformer is MIT-licensed;
+check Indic-Transcribe-Core's model card for its terms.

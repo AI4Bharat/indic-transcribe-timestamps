@@ -3,6 +3,8 @@ name = "indic-ts"
 version = "0.1.0"
 description = "Word/segment timestamps for Indic-Transcribe-Core via CTC forced alignment with IndicConformer"
 requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
 # Pinned to the versions all tests pass with (M4, 2026-12-22).
 dependencies = [
     "torch==2.15.0",  # 2.16 removed torch.jit.load; IndicConformer preprocessor is TorchScript
