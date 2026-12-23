@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" width="900" height="330" role="img" aria-labelledby="t d" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<title id="t">Boundary refinement</title><desc id="d">CTC word spans end early. Each gap between words is split using signal energy: voiced audio goes to a neighbouring word and silence stays a gap.</desc>
+<rect x="0.5" y="0.5" width="899" height="329" rx="10" fill="#ffffff" stroke="#d1d5db"/>
+<text x="24.0" y="64.0" font-size="13" fill="#1f2937" text-anchor="start" font-weight="600">Audio</text>
+<path d="M150.0 60.0V60.0M153.0 53.4V66.6M156.0 51.5V68.5M159.0 49.8V70.2M162.0 50.0V70.0M165.0 48.6V71.4M168.0 52.6V67.4M171.0 50.4V69.6M174.0 48.0V72.0M177.0 49.5V70.5M180.0 48.5V71.5M183.0 52.4V67.6M186.0 51.1V68.9M189.0 52.5V67.5M192.0 51.6V68.4M195.0 52.1V67.9M198.0 54.6V65.4M201.0 54.4V65.6M204.0 54.8V65.2M207.0 51.8V68.2M210.0 51.3V68.7M213.0 52.9V67.1M216.0 49.0V71.0M219.0 51.4V68.6M222.0 47.9V72.1M225.0 50.0V70.0M228.0 50.1V69.9M231.0 43.3V76.7M234.0 47.3V72.7M237.0 46.5V73.5M240.0 39.5V80.5M243.0 39.6V80.4M246.0 44.0V76.0M249.0 37.2V82.8M252.0 40.5V79.5M255.0 38.7V81.3M258.0 42.9V77.1M261.0 35.1V84.9M264.0 37.3V82.7M267.0 34.2V85.8M270.0 34.8V85.2M273.0 41.0V79.0M276.0 40.3V79.7M279.0 42.4V77.6M282.0 42.8V77.2M285.0 43.8V76.2M288.0 41.6V78.4M291.0 39.0V81.0M294.0 45.3V74.7M297.0 39.3V80.7M300.0 43.0V77.0M303.0 43.9V76.1M306.0 40.2V79.8M309.0 43.8V76.2M312.0 45.9V74.1M315.0 45.5V74.5M318.0 44.8V75.2M321.0 50.0V70.0M324.0 45.3V74.7M327.0 51.7V68.3M330.0 48.9V71.1M333.0 49.7V70.3M336.0 54.0V66.0M339.0 49.8V70.2M342.0 50.7V69.3M345.0 48.6V71.4M348.0 51.0V69.0M351.0 50.0V70.0M354.0 48.3V71.7M357.0 41.8V78.2M360.0 46.7V73.3M363.0 41.4V78.6M366.0 39.0V81.0M369.0 38.0V82.0M372.0 42.8V77.2M375.0 42.2V77.8M378.0 40.0V80.0M381.0 37.0V83.0M384.0 43.4V76.6M387.0 36.5V83.5M390.0 35.7V84.3M393.0 34.9V85.1M396.0 43.6V76.4M399.0 33.9V86.1M402.0 43.1V76.9M405.0 40.5V79.5M408.0 37.9V82.1M411.0 35.1V84.9M414.0 41.4V78.6M417.0 36.0V84.0M420.0 40.2V79.8M423.0 43.0V77.0M426.0 43.5V76.5M429.0 45.4V74.6M432.0 46.8V73.2M435.0 46.9V73.1M438.0 43.4V76.6M441.0 42.2V77.8M444.0 48.9V71.1M447.0 50.3V69.7M450.0 45.6V74.4M453.0 49.2V70.8M456.0 50.7V69.3M459.0 52.4V67.6M462.0 51.8V68.2M465.0 52.0V68.0M468.0 54.0V66.0M471.0 53.5V66.5M474.0 54.2V65.8M477.0 50.3V69.7M480.0 53.4V66.6M483.0 50.9V69.1M486.0 48.8V71.2M489.0 51.9V68.1M492.0 48.5V71.5M495.0 47.1V72.9M498.0 48.6V71.4M501.0 47.7V72.3M504.0 51.4V68.6M507.0 49.8V70.2M510.0 51.5V68.5M513.0 48.3V71.7M516.0 51.5V68.5M519.0 51.5V68.5M522.0 50.4V69.6M525.0 52.9V67.1M528.0 60.0V60.0" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" fill="none"/>
+<path d="M640.0 60.0V60.0M643.0 52.3V67.7M646.0 48.6V71.4M649.0 49.6V70.4M652.0 48.7V71.3M655.0 48.0V72.0M658.0 50.3V69.7M661.0 48.8V71.2M664.0 48.7V71.3M667.0 48.7V71.3M670.0 52.9V67.1M673.0 53.0V67.0M676.0 54.8V65.2M679.0 51.2V68.8M682.0 49.8V70.2M685.0 51.5V68.5M688.0 44.2V75.8M691.0 42.4V77.6M694.0 42.9V77.1M697.0 41.8V78.2M700.0 44.7V75.3M703.0 45.2V74.8M706.0 39.3V80.7M709.0 43.6V76.4M712.0 41.9V78.1M715.0 41.2V78.8M718.0 43.6V76.4M721.0 39.3V80.7M724.0 40.1V79.9M727.0 37.0V83.0M730.0 41.2V78.8M733.0 41.4V78.6M736.0 44.1V75.9M739.0 44.5V75.5M742.0 47.6V72.4M745.0 50.4V69.6M748.0 48.8V71.2M751.0 49.3V70.7M754.0 47.9V72.1M757.0 46.6V73.4M760.0 47.4V72.6M763.0 46.7V73.3M766.0 44.9V75.1M769.0 45.8V74.2M772.0 38.3V81.7M775.0 41.1V78.9M778.0 35.9V84.1M781.0 40.3V79.7M784.0 34.3V85.7M787.0 35.6V84.4M790.0 44.7V75.3M793.0 43.1V76.9M796.0 37.2V82.8M799.0 42.4V77.6M802.0 39.3V80.7M805.0 45.5V74.5M808.0 49.1V70.9M811.0 47.0V73.0M814.0 47.9V72.1M817.0 52.1V67.9M820.0 54.2V65.8M823.0 54.8V65.2M826.0 51.8V68.2M829.0 51.4V68.6M832.0 53.3V66.7M835.0 52.3V67.7M838.0 52.8V67.2M841.0 53.1V66.9M844.0 50.5V69.5M847.0 54.3V65.7M850.0 60.0V60.0" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" fill="none"/>
+<line x1="534.0" y1="60.0" x2="636.0" y2="60.0" stroke="#d1d5db" stroke-width="2"/>
+<text x="585.0" y="50.0" font-size="12.5" fill="#6b7280" text-anchor="middle">silence</text>
+<text x="24.0" y="122.0" font-size="13" fill="#1f2937" text-anchor="start" font-weight="600">CTC tokens</text>
+<line x1="130.0" y1="136.0" x2="870.0" y2="136.0" stroke="#d1d5db" stroke-width="1"/>
+<rect x="154.0" y="106.0" width="14.0" height="30.0" rx="2" fill="#d97706" stroke="none" fill-opacity="1"/>
+<rect x="201.0" y="106.0" width="14.0" height="30.0" rx="2" fill="#d97706" stroke="none" fill-opacity="1"/>
+<rect x="248.0" y="106.0" width="14.0" height="30.0" rx="2" fill="#d97706" stroke="none" fill-opacity="1"/>
+<rect x="347.0" y="106.0" width="14.0" height="30.0" rx="2" fill="#d97706" stroke="none" fill-opacity="1"/>
+<rect x="389.0" y="106.0" width="14.0" height="30.0" rx="2" fill="#d97706" stroke="none" fill-opacity="1"/>
+<rect x="431.0" y="106.0" width="14.0" height="30.0" rx="2" fill="#d97706" stroke="none" fill-opacity="1"/>
+<rect x="662.0" y="106.0" width="14.0" height="30.0" rx="2" fill="#d97706" stroke="none" fill-opacity="1"/>
+<rect x="709.0" y="106.0" width="14.0" height="30.0" rx="2" fill="#d97706" stroke="none" fill-opacity="1"/>
+<rect x="756.0" y="106.0" width="14.0" height="30.0" rx="2" fill="#d97706" stroke="none" fill-opacity="1"/>
+<text x="24.0" y="180.0" font-size="13" fill="#1f2937" text-anchor="start" font-weight="600">Raw spans</text>
+<rect x="154.0" y="162.0" width="108.0" height="26.0" rx="3" fill="#d97706" stroke="#d97706" fill-opacity="0.14"/>
+<text x="208.0" y="180.0" font-size="13" fill="#d97706" text-anchor="middle" font-weight="600">word 1</text>
+<rect x="347.0" y="162.0" width="98.0" height="26.0" rx="3" fill="#d97706" stroke="#d97706" fill-opacity="0.14"/>
+<text x="396.0" y="180.0" font-size="13" fill="#d97706" text-anchor="middle" font-weight="600">word 2</text>
+<rect x="662.0" y="162.0" width="108.0" height="26.0" rx="3" fill="#d97706" stroke="#d97706" fill-opacity="0.14"/>
+<text x="716.0" y="180.0" font-size="13" fill="#d97706" text-anchor="middle" font-weight="600">word 3</text>
+<text x="24.0" y="236.0" font-size="13" fill="#1f2937" text-anchor="start" font-weight="600">Refined</text>
+<rect x="150.0" y="218.0" width="193.0" height="26.0" rx="3" fill="#059669" stroke="#059669" fill-opacity="0.14"/>
+<text x="247.5" y="236.0" font-size="13" fill="#059669" text-anchor="middle" font-weight="600">word 1</text>
+<rect x="345.0" y="218.0" width="185.0" height="26.0" rx="3" fill="#059669" stroke="#059669" fill-opacity="0.14"/>
+<text x="437.5" y="236.0" font-size="13" fill="#059669" text-anchor="middle" font-weight="600">word 2</text>
+<rect x="640.0" y="218.0" width="210.0" height="26.0" rx="3" fill="#059669" stroke="#059669" fill-opacity="0.14"/>
+<text x="745.0" y="236.0" font-size="13" fill="#059669" text-anchor="middle" font-weight="600">word 3</text>
+<line x1="345.0" y1="30.0" x2="345.0" y2="250.0" stroke="#6b7280" stroke-width="1" stroke-dasharray="3 3"/>
+<line x1="530.0" y1="30.0" x2="530.0" y2="250.0" stroke="#6b7280" stroke-width="1" stroke-dasharray="3 3"/>
+<line x1="640.0" y1="30.0" x2="640.0" y2="250.0" stroke="#6b7280" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="345.0" y="276.0" font-size="12.5" fill="#6b7280" text-anchor="middle">Gap voiced throughout:</text>
+<text x="345.0" y="293.0" font-size="12.5" fill="#6b7280" text-anchor="middle">given to the previous word</text>
+<text x="530.0" y="276.0" font-size="12.5" fill="#6b7280" text-anchor="middle">Voiced part extends the</text>
+<text x="530.0" y="293.0" font-size="12.5" fill="#6b7280" text-anchor="middle">word; silence stays a gap</text>
+<text x="740.0" y="276.0" font-size="12.5" fill="#6b7280" text-anchor="middle">Voiced audio just before a</text>
+<text x="740.0" y="293.0" font-size="12.5" fill="#6b7280" text-anchor="middle">word moves its start earlier</text>
+</svg>
